@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kubernetes Mastery Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-hover: #f0f2f5;
+  --text: #1a1d23;
+  --text-muted: #5f6877;
+  --accent: #3b82f6;
+  --green: #0f9d75;
+  --green-bg: rgba(16,185,129,0.12);
+  --orange: #b7791f;
+  --orange-bg: rgba(245,158,11,0.14);
+  --red: #dc2626;
+  --purple: #7c4dde;
+  --purple-bg: rgba(139,92,246,0.12);
+  --blue-bg: rgba(59,130,246,0.12);
+  --red-bg: rgba(239,68,68,0.12);
+  --border: #e3e6eb;
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06);
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface-hover: #242833;
+    --text: #e5e7eb;
+    --text-muted: #9ca3af;
+    --border: #2d3140;
+    --shadow: 0 1px 3px rgba(0,0,0,0.3);
+    --green: #34d399;
+    --orange: #fbbf24;
+    --purple: #a78bfa;
+    --red: #f87171;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface-hover: #242833;
+  --text: #e5e7eb;
+  --text-muted: #9ca3af;
+  --border: #2d3140;
+  --shadow: 0 1px 3px rgba(0,0,0,0.3);
+  --green: #34d399;
+  --orange: #fbbf24;
+  --purple: #a78bfa;
+  --red: #f87171;
+  color-scheme: dark;
+}
+:root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); scroll-behavior: smooth; }
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+}
+button, input { font-family: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.container { max-width: 920px; margin: 0 auto; padding: 24px 16px 80px; }
+
+.hero { text-align: center; padding: 36px 16px 28px; }
+.hero-icon { font-size: 52px; line-height: 1; margin-bottom: 10px; }
+.hero h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 700; letter-spacing: -0.02em; margin: 0 0 8px; }
+.hero p { color: var(--text-muted); font-size: 0.95rem; max-width: 520px; margin: 0 auto; }
+
+.stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+.stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; text-align: center; box-shadow: var(--shadow); }
+.stat-number { font-family: var(--mono); font-size: 1.5rem; font-weight: 600; color: var(--accent); }
+.stat-label { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+.stat-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+
+.motivation-card {
+  background: linear-gradient(135deg, #3b82f6, #7c4dde);
+  border-radius: var(--radius);
+  padding: 18px 22px;
+  color: #fff;
+  margin-bottom: 14px;
+}
+.mc-top { display: flex; align-items: center; gap: 14px; }
+.streak-fire { font-size: 34px; line-height: 1; }
+.streak-text h3 { font-size: 1.1rem; font-weight: 600; margin: 0; }
+.streak-text p { font-size: 0.85rem; opacity: 0.92; margin: 0; }
+.log-btn {
+  margin-left: auto;
+  background: rgba(255,255,255,0.2);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.35);
+  padding: 9px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.log-btn:hover { background: rgba(255,255,255,0.32); }
+.log-btn[disabled] { background: rgba(255,255,255,0.1); cursor: default; }
+.strip { display: flex; gap: 4px; margin-top: 14px; flex-wrap: wrap; }
+.strip i { width: 14px; height: 14px; border-radius: 3px; background: rgba(255,255,255,0.18); display: block; }
+.strip i.on { background: #fff; }
+.strip i.today { outline: 2px solid rgba(255,255,255,0.8); outline-offset: 1px; }
+.strip-note { font-size: 0.72rem; opacity: 0.85; margin-top: 6px; }
+
+.next-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
+.next-card h3 { font-size: 0.9rem; margin: 0 0 8px; }
+.next-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 0.85rem; }
+.next-row + .next-row { border-top: 1px solid var(--border); }
+.next-row .nr-kind { font-size: 0.72rem; color: var(--text-muted); min-width: 64px; }
+.next-row .nr-name { flex: 1; min-width: 0; }
+.mini-btn { background: var(--green-bg); color: var(--green); border: 1px solid transparent; border-radius: 6px; padding: 4px 10px; font-size: 0.76rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.mini-btn:hover { border-color: var(--green); }
+
+.quote-box { background: var(--surface); border-left: 3px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; padding: 14px 18px; margin-bottom: 22px; font-style: italic; font-size: 0.9rem; color: var(--text-muted); }
+
+.tabs { display: flex; gap: 4px; margin-bottom: 22px; overflow-x: auto; border-bottom: 1px solid var(--border); }
+.tab { padding: 10px 14px; font-size: 0.85rem; font-weight: 500; color: var(--text-muted); cursor: pointer; border: none; background: none; border-bottom: 2px solid transparent; white-space: nowrap; }
+.tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.tab:hover { color: var(--text); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* Roadmap phases and project cards share the details styling */
+details.phase, details.proj { margin-bottom: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+details > summary { list-style: none; cursor: pointer; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::after { content: "▸"; color: var(--text-muted); transition: transform 0.15s; margin-left: 4px; }
+details[open] > summary::after { transform: rotate(90deg); }
+.phase-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+.phase-title { font-size: 1rem; font-weight: 600; flex: 1; min-width: 0; }
+.phase-progress { font-family: var(--mono); font-size: 0.8rem; color: var(--text-muted); }
+.phase-bar { height: 4px; background: var(--border); margin: 0 16px 12px; border-radius: 2px; overflow: hidden; }
+.phase-bar-fill { height: 100%; transition: width 0.3s ease; }
+.topic-list { display: flex; flex-direction: column; gap: 6px; padding: 0 12px 12px; }
+.topic-item { display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; background: var(--bg); }
+.topic-item:hover { background: var(--surface-hover); }
+.topic-item input { width: 18px; height: 18px; margin-top: 3px; accent-color: #10b981; flex-shrink: 0; cursor: pointer; }
+.topic-item.completed .topic-name { text-decoration: line-through; color: var(--text-muted); }
+.topic-name { font-size: 0.9rem; font-weight: 500; }
+.topic-desc { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+.tag { display: inline-block; font-size: 0.68rem; padding: 2px 8px; border-radius: 4px; margin-top: 4px; font-weight: 600; }
+.tag-hands-on { background: var(--green-bg); color: var(--green); }
+.tag-theory { background: var(--purple-bg); color: var(--purple); }
+.tag-project { background: var(--orange-bg); color: var(--orange); }
+
+/* Projects */
+.proj-intro { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 16px; font-size: 0.85rem; color: var(--text-muted); }
+.proj-intro strong { color: var(--text); }
+.proj-intro ul { margin: 8px 0 0; padding-left: 20px; }
+.filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.chip { border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); border-radius: 999px; padding: 5px 12px; font-size: 0.78rem; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.proj-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 4px; }
+.proj-num { font-family: var(--mono); font-size: 0.75rem; color: var(--text-muted); }
+.lvl { font-size: 0.68rem; font-weight: 600; padding: 2px 8px; border-radius: 4px; }
+.lvl-Beginner { background: var(--green-bg); color: var(--green); }
+.lvl-Intermediate { background: var(--blue-bg); color: var(--accent); }
+.lvl-Advanced { background: var(--purple-bg); color: var(--purple); }
+.lvl-Pro { background: var(--red-bg); color: var(--red); }
+.proj-title { font-size: 1rem; font-weight: 600; }
+.proj-sub { font-size: 0.8rem; color: var(--text-muted); }
+.proj-head { flex: 1; min-width: 0; }
+.proj-body { padding: 0 16px 16px; }
+.proj-goal { font-size: 0.85rem; margin: 0 0 10px; }
+.kv { font-size: 0.8rem; color: var(--text-muted); margin: 0 0 6px; }
+.kv b { color: var(--text); font-weight: 600; }
+.steps { display: flex; flex-direction: column; gap: 4px; margin: 12px 0; }
+.step { display: flex; gap: 10px; align-items: flex-start; font-size: 0.86rem; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+.step:hover { background: var(--surface-hover); }
+.step input { width: 17px; height: 17px; margin-top: 3px; accent-color: #10b981; flex-shrink: 0; cursor: pointer; }
+.step.completed span { text-decoration: line-through; color: var(--text-muted); }
+.step code, .kv code { font-family: var(--mono); font-size: 0.78rem; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; }
+.deliver { background: var(--orange-bg); border-radius: 8px; padding: 10px 12px; font-size: 0.82rem; margin-top: 8px; }
+.link-row { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+.link-row label { font-size: 0.78rem; color: var(--text-muted); white-space: nowrap; }
+.link-row input { flex: 1; min-width: 0; padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); font-size: 0.82rem; }
+.cost-note { background: var(--red-bg); border-radius: 8px; padding: 10px 12px; font-size: 0.8rem; margin-top: 8px; }
+
+/* Resources + cheat sheet */
+.resource-section { margin-bottom: 26px; }
+.resource-section h3 { font-size: 0.98rem; font-weight: 600; margin: 0 0 12px; }
+.resource-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; margin-bottom: 8px; box-shadow: var(--shadow); }
+.resource-card h4 { font-size: 0.88rem; font-weight: 600; margin: 0 0 4px; }
+.resource-card p { font-size: 0.8rem; color: var(--text-muted); margin: 0; }
+.rc-meta { margin-top: 6px; font-size: 0.75rem; color: var(--text-muted); }
+.badge { display: inline-block; font-size: 0.68rem; padding: 2px 8px; border-radius: 4px; font-weight: 600; margin-right: 6px; }
+.badge-free { background: var(--green-bg); color: var(--green); }
+.badge-paid { background: var(--orange-bg); color: var(--orange); }
+.badge-cert { background: var(--purple-bg); color: var(--purple); }
+pre.cheat { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; font-family: var(--mono); font-size: 0.76rem; line-height: 1.8; overflow-x: auto; margin: 0 0 10px; }
+.sub { font-size: 0.82rem; font-weight: 600; margin: 14px 0 6px; }
+
+/* Downloads */
+.dl-note { font-size: 0.85rem; color: var(--text-muted); margin: 0 0 16px; }
+.dl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 26px; }
+.dl-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 6px; }
+.dl-card h4 { margin: 0; font-size: 0.92rem; }
+.dl-card p { margin: 0; font-size: 0.8rem; color: var(--text-muted); flex: 1; }
+.dl-btn { margin-top: 6px; align-self: flex-start; background: var(--accent); color: #fff; border: none; border-radius: 7px; padding: 8px 14px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+.dl-btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+.dl-btn.secondary { background: var(--surface-hover); color: var(--text); border: 1px solid var(--border); }
+.dl-warn { display: none; background: var(--orange-bg); border-radius: 8px; padding: 10px 12px; font-size: 0.82rem; margin-bottom: 14px; }
+.plan-row { display: grid; grid-template-columns: 96px 1fr; gap: 4px 14px; padding: 10px 0; border-top: 1px solid var(--border); font-size: 0.85rem; }
+.plan-row:first-child { border-top: none; }
+.plan-row .pw { font-family: var(--mono); font-size: 0.78rem; color: var(--text-muted); }
+.plan-row .pp { color: var(--text-muted); font-size: 0.8rem; grid-column: 2; }
+
+.reset-wrap { text-align: center; margin-top: 36px; }
+.reset-btn { background: none; border: 1px solid var(--border); color: var(--text-muted); padding: 8px 20px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; }
+.reset-btn:hover { border-color: var(--red); color: var(--red); }
+
+#toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(20px); background: #1a1d27; color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 0.84rem; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; max-width: 90vw; z-index: 50; }
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 600px) {
+  .stats-bar { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .stat-number { font-size: 1.15rem; }
+  .mc-top { flex-wrap: wrap; }
+  .log-btn { margin-left: 0; }
+  .container { padding: 16px 12px 80px; }
+  .link-row { flex-direction: column; align-items: stretch; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="hero">
+    <div class="hero-icon">☸️</div>
+    <h1>Kubernetes Mastery Tracker</h1>
+    <p>From zero to production: a roadmap, 16 real-world projects, daily streaks, and files you can download.</p>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-card"><div class="stat-number" id="stTopics">0/0</div><div class="stat-label">Topics</div></div>
+    <div class="stat-card"><div class="stat-number" id="stSteps">0/0</div><div class="stat-label">Project steps</div></div>
+    <div class="stat-card"><div class="stat-number" id="stPct">0%</div><div class="stat-label">Overall</div><div class="stat-sub" id="stLevel"></div></div>
+  </div>
+
+  <div class="motivation-card">
+    <div class="mc-top">
+      <div class="streak-fire" id="streakIcon">🚀</div>
+      <div class="streak-text">
+        <h3 id="streakTitle">Start your streak</h3>
+        <p id="streakDesc">Log today’s study to begin building momentum.</p>
+      </div>
+      <button class="log-btn" id="logBtn" type="button">Log today</button>
+    </div>
+    <div class="strip" id="strip" aria-label="Study activity, last 28 days"></div>
+    <div class="strip-note" id="stripNote"></div>
+  </div>
+
+  <div class="next-card" id="nextCard"></div>
+
+  <div id="quoteBox" class="quote-box"></div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="roadmap" type="button">Roadmap</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="projects" type="button">Projects</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="resources" type="button">Courses</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="commands" type="button">Cheat sheet</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="downloads" type="button">Downloads</button>
+  </div>
+
+  <div id="tab-roadmap" class="tab-content active"></div>
+
+  <div id="tab-projects" class="tab-content">
+    <div class="proj-intro">
+      <strong>Learn by building.</strong> Each project has a goal, the tools you’ll use, checkable steps and something you can show on GitHub or LinkedIn. Do them in order alongside the roadmap, or jump to the level that fits you.
+      <ul>
+        <li>Free sample apps to deploy: Google’s <b>Online Boutique</b> microservices demo and Docker’s <b>example-voting-app</b> (both on GitHub).</li>
+        <li>Cloud projects (13, 14, 16) cost real money. Set a budget alert first and run the teardown step the same day.</li>
+      </ul>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div id="projList"></div>
+  </div>
+
+  <div id="tab-resources" class="tab-content">
+    <div class="resource-section">
+      <h3>📺 YouTube (free)</h3>
+      <div class="resource-card"><h4>TechWorld with Nana: Kubernetes Crash Course</h4><p>The most-watched free K8s course on YouTube. Clear visuals; covers pods, deployments, services, volumes and Helm.</p><div class="rc-meta"><span class="badge badge-free">Free</span>About 4 hours · Beginner</div></div>
+      <div class="resource-card"><h4>KodeKloud: CKA full course</h4><p>Lab-first and certification-focused. Covers scheduling, networking, security and troubleshooting.</p><div class="rc-meta"><span class="badge badge-free">Free</span>Long-form · Beginner to Intermediate</div></div>
+      <div class="resource-card"><h4>Abhishek Veeramalla: DevOps Zero to Hero</h4><p>Hindi/English, project-based. Good for CI/CD and real deployment scenarios.</p><div class="rc-meta"><span class="badge badge-free">Free</span>Project-based · Intermediate</div></div>
+      <div class="resource-card"><h4>That DevOps Guy</h4><p>Practical deep dives on networking, Ingress and storage.</p><div class="rc-meta"><span class="badge badge-free">Free</span>Topic series · Intermediate to Advanced</div></div>
+      <div class="resource-card"><h4>Bret Fisher</h4><p>Production mindset, container security, Docker-to-Kubernetes workflows.</p><div class="rc-meta"><span class="badge badge-free">Free</span>Deep dives · Advanced</div></div>
+    </div>
+    <div class="resource-section">
+      <h3>🎓 Udemy (paid)</h3>
+      <div class="resource-card"><h4>Kubernetes for the Absolute Beginners — Mumshad Mannambeth</h4><p>Highly rated starting point with browser-based labs from early in the course.</p><div class="rc-meta"><span class="badge badge-paid">Wait for a sale</span>About 6.5 hours · Beginner</div></div>
+      <div class="resource-card"><h4>Certified Kubernetes Administrator (CKA) — Mumshad Mannambeth</h4><p>The go-to prep for the CKA exam, with mock exams and KodeKloud labs.</p><div class="rc-meta"><span class="badge badge-cert">CKA prep</span>Intermediate</div></div>
+      <div class="resource-card"><h4>CKAD with Tests — Mumshad Mannambeth</h4><p>Developer-focused certification prep: application design, deployments, observability, security contexts.</p><div class="rc-meta"><span class="badge badge-cert">CKAD prep</span>Intermediate</div></div>
+      <div class="resource-card"><h4>Docker &amp; Kubernetes: The Practical Guide — Maximilian Schwarzmüller</h4><p>25+ hours covering Docker, Compose and Kubernetes end to end.</p><div class="rc-meta"><span class="badge badge-paid">Wait for a sale</span>Beginner to Intermediate</div></div>
+      <div class="resource-card"><h4>Kubernetes Hands-On: Deploy Microservices to AWS — Richard Chesterwood</h4><p>Practical microservices deployment on AWS. Pairs well with Project 14 and the capstone.</p><div class="rc-meta"><span class="badge badge-paid">Wait for a sale</span>Intermediate to Advanced</div></div>
+    </div>
+    <div class="resource-section">
+      <h3>🏋️ Practice platforms</h3>
+      <div class="resource-card"><h4>KodeKloud Labs</h4><p>Browser-based clusters, no local setup. Pairs with Mumshad’s courses.</p><div class="rc-meta"><span class="badge badge-paid">Subscription</span></div></div>
+      <div class="resource-card"><h4>Killer.sh</h4><p>CKA/CKAD/CKS exam simulator, the closest thing to the real exam environment.</p><div class="rc-meta"><span class="badge badge-cert">Exam simulator</span></div></div>
+      <div class="resource-card"><h4>kind and minikube</h4><p>Run clusters on your own laptop for free. Use kind for most projects here.</p><div class="rc-meta"><span class="badge badge-free">Free</span></div></div>
+    </div>
+    <div class="resource-section">
+      <h3>🧭 Suggested order</h3>
+      <div class="resource-card">
+        <p>1. Nana’s crash course for the big picture.<br>2. Mumshad’s beginner course for hands-on depth.<br>3. Build Projects 1–2 on kind while you learn.<br>4. CKA course and labs alongside Projects 3–12.<br>5. Cloud projects (13–14), then the capstone.<br>6. Killer.sh mocks, then sit the CKA.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-commands" class="tab-content"></div>
+
+  <div id="tab-downloads" class="tab-content">
+    <p class="dl-note">Everything here is generated from your current progress, so download again whenever you want a fresh copy.</p>
+    <div class="dl-warn" id="dlWarn">Downloads aren’t available in this view. Open the artifact in claude.ai to save files.</div>
+    <div class="dl-grid">
+      <div class="dl-card"><h4>Master tracker</h4><p>Every topic and project step with status and completion date. Open it in Excel or Google Sheets and add your own notes.</p><button class="dl-btn" data-dl="csv" type="button">Download CSV</button></div>
+      <div class="dl-card"><h4>Roadmap checklist</h4><p>All 12 phases as a Markdown checklist for Notion, Obsidian or GitHub.</p><button class="dl-btn" data-dl="roadmap" type="button">Download Markdown</button></div>
+      <div class="dl-card"><h4>Projects checklist</h4><p>All 16 projects with steps, deliverables and your repo links.</p><button class="dl-btn" data-dl="projects" type="button">Download Markdown</button></div>
+      <div class="dl-card"><h4>16-week study plan</h4><p>Week-by-week schedule pairing each phase with projects, plus a daily routine.</p><button class="dl-btn" data-dl="plan" type="button">Download Markdown</button></div>
+      <div class="dl-card"><h4>YAML starter kit</h4><p>Ready-to-edit manifests: Deployment with probes, Service, Ingress, PVC, HPA, CronJob, NetworkPolicy and more.</p><button class="dl-btn" data-dl="manifests" type="button">Download Markdown</button></div>
+      <div class="dl-card"><h4>Command cheat sheet</h4><p>kubectl, debugging and Helm commands in one file.</p><button class="dl-btn" data-dl="cheats" type="button">Download Markdown</button></div>
+      <div class="dl-card"><h4>Progress backup</h4><p>Your progress, links and study log. Restore it on another device or browser.</p><button class="dl-btn" data-dl="backup" type="button">Download JSON</button></div>
+      <div class="dl-card"><h4>Restore a backup</h4><p>Load a progress backup file. This replaces the progress currently saved in this browser.</p><input type="file" id="importFile" accept=".json,application/json" hidden><button class="dl-btn secondary" id="importBtn" type="button">Choose backup file</button></div>
+    </div>
+    <div class="resource-section">
+      <h3>🗓️ 16-week plan preview</h3>
+      <div class="resource-card" id="planPreview"></div>
+    </div>
+  </div>
+
+  <div class="reset-wrap"><button class="reset-btn" id="resetBtn" type="button">Reset all progress</button></div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ---------- DATA ---------- */
+const ROADMAP = [
+  { phase: "Phase 1: Foundations", color: "#10b981", topics: [
+    { id: "f1", name: "Containers and why they matter", desc: "Docker basics, images, Dockerfile, container lifecycle", tag: "theory" },
+    { id: "f2", name: "Container orchestration overview", desc: "Docker Swarm vs Kubernetes vs Mesos, and why K8s won", tag: "theory" },
+    { id: "f3", name: "Kubernetes architecture", desc: "Master node, worker nodes, control plane, data plane", tag: "theory" },
+    { id: "f4", name: "Core components deep dive", desc: "API server, etcd, scheduler, controller manager, kubelet, kube-proxy", tag: "theory" },
+    { id: "f5", name: "Install kind or minikube locally", desc: "Set up a local cluster for practice", tag: "hands-on" },
+    { id: "f6", name: "kubectl basics", desc: "get, describe, logs, exec, apply, delete: your daily toolkit", tag: "hands-on" },
+    { id: "f7", name: "Pods, the smallest unit", desc: "Pod lifecycle, multi-container pods, init containers", tag: "hands-on" },
+    { id: "f8", name: "YAML manifests", desc: "apiVersion, kind, metadata, spec; use kubectl explain and --dry-run", tag: "hands-on" },
+    { id: "f9", name: "Namespaces", desc: "Logical isolation, default and kube-system, quotas per namespace", tag: "hands-on" },
+    { id: "f10", name: "Labels, selectors and annotations", desc: "Organizing resources; equality-based vs set-based selectors", tag: "theory" }
+  ]},
+  { phase: "Phase 2: Workloads and Scheduling", color: "#3b82f6", topics: [
+    { id: "w1", name: "ReplicaSets", desc: "Keep the desired pod count, selector matching", tag: "hands-on" },
+    { id: "w2", name: "Deployments", desc: "Rolling updates, rollbacks, scaling, declarative management", tag: "hands-on" },
+    { id: "w3", name: "DaemonSets", desc: "One pod per node: logging agents, monitoring, network tools", tag: "theory" },
+    { id: "w4", name: "StatefulSets", desc: "Stable identity, ordered operations, storage per pod", tag: "theory" },
+    { id: "w5", name: "Jobs and CronJobs", desc: "One-off tasks, batch processing, scheduled workloads", tag: "hands-on" },
+    { id: "w6", name: "ConfigMaps", desc: "Inject non-sensitive configuration as env vars or files", tag: "hands-on" },
+    { id: "w7", name: "Secrets", desc: "Passwords, tokens, keys; base64 is encoding, not encryption", tag: "hands-on" },
+    { id: "w8", name: "Resource requests and limits", desc: "CPU and memory management, QoS classes, OOM kills", tag: "hands-on" },
+    { id: "w9", name: "Node selectors and node affinity", desc: "Control pod placement: required vs preferred", tag: "theory" },
+    { id: "w10", name: "Taints and tolerations", desc: "NoSchedule, PreferNoSchedule, NoExecute", tag: "theory" },
+    { id: "w11", name: "Static pods", desc: "Managed directly by the kubelet; how control-plane pods run", tag: "theory" },
+    { id: "w12", name: "Manual scheduling", desc: "nodeName and bypassing the scheduler", tag: "theory" }
+  ]},
+  { phase: "Phase 3: Networking and Services", color: "#8b5cf6", topics: [
+    { id: "n1", name: "Kubernetes networking model", desc: "Pod-to-pod, pod-to-service, flat network, CNI plugins", tag: "theory" },
+    { id: "n2", name: "ClusterIP services", desc: "Internal load balancing and a stable virtual IP", tag: "hands-on" },
+    { id: "n3", name: "NodePort services", desc: "Ports 30000–32767; targetPort vs port vs nodePort", tag: "hands-on" },
+    { id: "n4", name: "LoadBalancer services", desc: "Cloud provider integration and external traffic", tag: "hands-on" },
+    { id: "n5", name: "DNS in Kubernetes", desc: "CoreDNS, FQDNs, service discovery across namespaces", tag: "theory" },
+    { id: "n6", name: "Ingress controllers and resources", desc: "Host and path routing, TLS termination, ingress-nginx", tag: "hands-on" },
+    { id: "n7", name: "Network policies", desc: "Pod-level firewall rules for ingress and egress", tag: "hands-on" },
+    { id: "n8", name: "CNI plugins", desc: "Calico, Cilium, Weave: comparison and use cases", tag: "theory" },
+    { id: "n9", name: "kube-proxy modes", desc: "iptables vs IPVS and how service routing works", tag: "theory" }
+  ]},
+  { phase: "Phase 4: Storage", color: "#f59e0b", topics: [
+    { id: "s1", name: "Volumes overview", desc: "emptyDir, hostPath, and why ephemeral storage isn’t enough", tag: "theory" },
+    { id: "s2", name: "Persistent Volumes (PV)", desc: "Admin-provisioned storage, access modes, reclaim policies", tag: "hands-on" },
+    { id: "s3", name: "Persistent Volume Claims (PVC)", desc: "Requests for storage and binding to PVs", tag: "hands-on" },
+    { id: "s4", name: "Storage classes and dynamic provisioning", desc: "Automatic PV creation with cloud backends", tag: "hands-on" },
+    { id: "s5", name: "CSI drivers", desc: "Container Storage Interface: Azure Disk, EBS and others", tag: "theory" }
+  ]},
+  { phase: "Phase 5: Observability and Health", color: "#ec4899", topics: [
+    { id: "o1", name: "Liveness probes", desc: "Restart unhealthy containers with HTTP, TCP or command checks", tag: "hands-on" },
+    { id: "o2", name: "Readiness probes", desc: "Remove unready pods from service endpoints", tag: "hands-on" },
+    { id: "o3", name: "Startup probes", desc: "Handle slow-starting apps without premature restarts", tag: "theory" },
+    { id: "o4", name: "Metrics server and kubectl top", desc: "Resource monitoring; prerequisite for HPA", tag: "hands-on" },
+    { id: "o5", name: "Logging with EFK or Loki", desc: "Collect and search logs across pods and nodes", tag: "theory" },
+    { id: "o6", name: "Prometheus and Grafana", desc: "Metrics collection, dashboards, alerting", tag: "project" }
+  ]},
+  { phase: "Phase 6: Scaling and Autoscaling", color: "#10b981", topics: [
+    { id: "a1", name: "Horizontal Pod Autoscaler (HPA)", desc: "Scale replicas on CPU, memory or custom metrics", tag: "hands-on" },
+    { id: "a2", name: "Vertical Pod Autoscaler (VPA)", desc: "Auto-adjust resource requests: Off, Auto, Initial", tag: "theory" },
+    { id: "a3", name: "Cluster Autoscaler", desc: "Add or remove nodes based on pending pods", tag: "theory" },
+    { id: "a4", name: "KEDA, event-driven autoscaling", desc: "Scale on queue depth, HTTP traffic, cron and more", tag: "theory" }
+  ]},
+  { phase: "Phase 7: Security", color: "#ef4444", topics: [
+    { id: "sec1", name: "RBAC: Roles and ClusterRoles", desc: "RoleBindings and least privilege", tag: "hands-on" },
+    { id: "sec2", name: "Service accounts", desc: "Pod identity and token mounting", tag: "hands-on" },
+    { id: "sec3", name: "Security contexts", desc: "runAsNonRoot, readOnlyRootFilesystem, dropping capabilities", tag: "hands-on" },
+    { id: "sec4", name: "Pod Security Standards", desc: "Privileged, Baseline, Restricted; namespace enforcement", tag: "theory" },
+    { id: "sec5", name: "Network policies for zero trust", desc: "Default deny, then allow specific traffic", tag: "project" },
+    { id: "sec6", name: "Image scanning and supply chain", desc: "Trivy, Cosign, admission control for image verification", tag: "theory" },
+    { id: "sec7", name: "Encryption of secrets at rest", desc: "etcd encryption and external secret stores", tag: "theory" }
+  ]},
+  { phase: "Phase 8: Helm and Package Management", color: "#3b82f6", topics: [
+    { id: "h1", name: "Helm fundamentals", desc: "Charts, releases, repos", tag: "theory" },
+    { id: "h2", name: "Create your own Helm chart", desc: "Chart.yaml, values.yaml, templates, _helpers.tpl", tag: "hands-on" },
+    { id: "h3", name: "Helm templating", desc: "Go templates, .Values, conditionals, loops, named templates", tag: "hands-on" },
+    { id: "h4", name: "Helm lifecycle", desc: "install, upgrade, rollback, uninstall, history", tag: "hands-on" },
+    { id: "h5", name: "Helm repos and Bitnami charts", desc: "Add repos, search, install pre-built charts", tag: "hands-on" },
+    { id: "h6", name: "Helm plugins", desc: "helm-diff, helm-push and chart repositories", tag: "theory" }
+  ]},
+  { phase: "Phase 9: CI/CD with Kubernetes", color: "#8b5cf6", topics: [
+    { id: "ci1", name: "GitOps fundamentals", desc: "Declarative infrastructure with Git as the source of truth", tag: "theory" },
+    { id: "ci2", name: "ArgoCD", desc: "App sync, auto-heal, prune, rollback", tag: "hands-on" },
+    { id: "ci3", name: "FluxCD", desc: "Alternative GitOps tool with Kustomize integration", tag: "theory" },
+    { id: "ci4", name: "GitHub Actions to Kubernetes", desc: "Build, scan, push and deploy to a real cluster", tag: "project" },
+    { id: "ci5", name: "Jenkins or Azure DevOps pipelines", desc: "Traditional CI/CD with kubectl and Helm", tag: "project" }
+  ]},
+  { phase: "Phase 10: Cloud, AKS (Azure)", color: "#f59e0b", topics: [
+    { id: "aks1", name: "AKS cluster provisioning", desc: "az aks create, system vs user node pools", tag: "hands-on" },
+    { id: "aks2", name: "AKS networking: Azure CNI vs Kubenet", desc: "Overlay, node subnet, pod IP management", tag: "theory" },
+    { id: "aks3", name: "AKS storage: Azure Disk and Azure Files", desc: "Dynamic provisioning, RWO vs RWX", tag: "hands-on" },
+    { id: "aks4", name: "AKS identity and RBAC", desc: "Entra ID integration, managed and workload identity", tag: "hands-on" },
+    { id: "aks5", name: "AKS monitoring", desc: "Container Insights, Azure Monitor, Log Analytics", tag: "hands-on" },
+    { id: "aks6", name: "AKS scaling", desc: "Cluster autoscaler, HPA, virtual nodes, KEDA", tag: "hands-on" },
+    { id: "aks7", name: "AKS ingress", desc: "Application Gateway Ingress Controller or ingress-nginx, TLS", tag: "project" },
+    { id: "aks8", name: "AKS security and auditing", desc: "Azure Policy, Defender for Containers, network policies", tag: "theory" }
+  ]},
+  { phase: "Phase 11: Cloud, EKS (AWS)", color: "#f59e0b", topics: [
+    { id: "eks1", name: "EKS cluster provisioning", desc: "eksctl or Terraform, managed node groups, Fargate", tag: "hands-on" },
+    { id: "eks2", name: "EKS networking: VPC CNI", desc: "Pod networking and security groups for pods", tag: "theory" },
+    { id: "eks3", name: "EKS storage: EBS and EFS CSI", desc: "Dynamic provisioning on AWS", tag: "hands-on" },
+    { id: "eks4", name: "EKS IAM and IRSA", desc: "IAM roles for service accounts and the OIDC provider", tag: "hands-on" },
+    { id: "eks5", name: "EKS with AWS Load Balancer Controller", desc: "ALB ingress, target groups, path routing", tag: "project" },
+    { id: "eks6", name: "EKS observability", desc: "CloudWatch Container Insights and Prometheus", tag: "hands-on" }
+  ]},
+  { phase: "Phase 12: Pro Level, Production Patterns", color: "#0ea5e9", topics: [
+    { id: "p1", name: "Service mesh: Istio or Linkerd", desc: "mTLS, traffic management, retries, observability", tag: "theory" },
+    { id: "p2", name: "Custom Resource Definitions (CRDs)", desc: "Extend the Kubernetes API with your own resources", tag: "hands-on" },
+    { id: "p3", name: "Operators pattern", desc: "Automate complex app lifecycles", tag: "theory" },
+    { id: "p4", name: "Multi-cluster management", desc: "Cross-cluster networking and fleet management", tag: "theory" },
+    { id: "p5", name: "Disaster recovery and backup", desc: "Velero, etcd snapshots, cluster migration", tag: "project" },
+    { id: "p6", name: "Cost optimization", desc: "Right-sizing, spot nodes, quotas, LimitRanges", tag: "theory" },
+    { id: "p7", name: "Production hardening checklist", desc: "PodDisruptionBudgets, priority classes, topology spread", tag: "project" },
+    { id: "p8", name: "CKA exam preparation", desc: "Timed practice, mock exams and exam strategy", tag: "project" }
+  ]}
+];
+
+const PROJECTS = [
+  { id: "pr1", level: "Beginner", time: "1–2 days", title: "Deploy a 3-tier app on a local cluster",
+    goal: "Run a frontend, an API and a Postgres database on kind, wired together with Services, a ConfigMap and a Secret.",
+    stack: "kind, Docker, kubectl, Postgres", covers: "Phases 1–2",
+    steps: [
+      "Create a local cluster: <code>kind create cluster --name dev</code>",
+      "Containerize a frontend and an API (or use the example-voting-app) and push images to Docker Hub or GHCR",
+      "Create a namespace and Deployments for frontend and API with 2 replicas each",
+      "Run Postgres with credentials in a Secret and a ClusterIP Service in front of it",
+      "Pass non-secret settings through a ConfigMap and the DB password through the Secret",
+      "Expose the frontend with a NodePort Service, then test with <code>kubectl port-forward</code>",
+      "Delete a pod on purpose and watch the Deployment replace it",
+      "Write a README with an architecture diagram and the commands to reproduce everything"
+    ],
+    deliver: "A GitHub repo with a manifests/ folder and a README anyone can follow." },
+  { id: "pr2", level: "Beginner", time: "1 day", title: "Zero-downtime releases with probes",
+    goal: "Ship a new version while traffic keeps flowing, and prove a bad release can’t take the app down.",
+    stack: "Deployments, probes, PodDisruptionBudget", covers: "Phases 2 and 5",
+    steps: [
+      "Add readiness, liveness and startup probes to your app’s Deployment",
+      "Set CPU and memory requests and limits",
+      "Configure the rolling update strategy: <code>maxSurge: 1</code>, <code>maxUnavailable: 0</code>",
+      "Run a curl loop against the Service while you roll out v2 and confirm no failed requests",
+      "Ship a broken v3 (failing readiness probe) and watch the rollout stall without taking traffic",
+      "Recover with <code>kubectl rollout undo</code> and read <code>kubectl rollout history</code>",
+      "Add a PodDisruptionBudget and run <code>kubectl drain</code> on a node to see it respected"
+    ],
+    deliver: "A short write-up with the commands, the curl-loop output and what each probe protected you from." },
+  { id: "pr3", level: "Intermediate", time: "1–2 days", title: "Ingress with TLS and multi-host routing",
+    goal: "Put several apps behind one entry point with HTTPS and automatic certificates.",
+    stack: "ingress-nginx, cert-manager, Helm", covers: "Phase 3",
+    steps: [
+      "Install ingress-nginx with Helm and confirm the controller pod and Service are running",
+      "Deploy two small apps and route to them by host (app1.local, app2.local) and by path (/api, /web)",
+      "Map hostnames locally with /etc/hosts, or use a wildcard DNS service on a cloud cluster",
+      "Install cert-manager and create a self-signed ClusterIssuer",
+      "Add TLS to your Ingress and verify the certificate with <code>curl -vk</code>",
+      "Force HTTP to HTTPS redirect and add a rate-limit annotation",
+      "On a cloud cluster, switch to a Let’s Encrypt staging issuer"
+    ],
+    deliver: "Two apps on one IP, both reachable over HTTPS, with the Ingress YAML in your repo." },
+  { id: "pr4", level: "Intermediate", time: "2 days", title: "Stateful database with backups",
+    goal: "Run a database that survives pod deletion, and prove you can restore it from a backup.",
+    stack: "StatefulSet, PVC, CronJob, Postgres or MySQL", covers: "Phases 2 and 4",
+    steps: [
+      "Create a StatefulSet with <code>volumeClaimTemplates</code> and a headless Service",
+      "Insert sample data, delete the pod and confirm the data is still there",
+      "Scale to 2 replicas and observe the stable names (db-0, db-1) and separate PVCs",
+      "Write a CronJob that runs a dump (e.g. <code>pg_dump</code>) to a PVC or object storage on a schedule",
+      "Restore the dump into a fresh pod and verify the rows match",
+      "Document your recovery point and recovery time, and what would break them"
+    ],
+    deliver: "A runbook titled “How we back up and restore the database” with tested commands." },
+  { id: "pr5", level: "Intermediate", time: "1 day", title: "Autoscaling under load",
+    goal: "Watch your app scale out under traffic and back in when it stops.",
+    stack: "metrics-server, HPA, a load generator (hey, k6 or a busybox loop)", covers: "Phase 6",
+    steps: [
+      "Install metrics-server and confirm <code>kubectl top pods</code> works",
+      "Deploy a CPU-hungry sample app with resource requests set",
+      "Create an HPA: 50% CPU, min 2, max 10",
+      "Generate load and watch <code>kubectl get hpa -w</code> and pod count change",
+      "Stop the load and observe the scale-down delay",
+      "Tune the HPA <code>behavior</code> section (stabilization window, scale-down policy)",
+      "Stretch: try KEDA with a cron or queue-based trigger"
+    ],
+    deliver: "A screenshot or recording of replicas rising and falling, with your HPA YAML." },
+  { id: "pr6", level: "Intermediate", time: "1–2 days", title: "Monitoring with Prometheus, Grafana and alerts",
+    goal: "Build the dashboards and alerts you’d want on call.",
+    stack: "kube-prometheus-stack (Helm), Grafana, Alertmanager", covers: "Phase 5",
+    steps: [
+      "Install kube-prometheus-stack with Helm into a monitoring namespace",
+      "Port-forward Grafana and explore the built-in node and pod dashboards",
+      "Expose a <code>/metrics</code> endpoint in your app and add a ServiceMonitor",
+      "Build a dashboard with request rate, error rate, latency and pod restarts",
+      "Write an alert rule for CrashLoopBackOff or high error rate",
+      "Route alerts to Slack or email through Alertmanager",
+      "Trigger the alert by breaking your app on purpose"
+    ],
+    deliver: "A dashboard JSON export and a screenshot of an alert firing." },
+  { id: "pr7", level: "Intermediate", time: "1–2 days", title: "Centralized logging",
+    goal: "Search logs from every pod in one place and trace a failing request.",
+    stack: "Loki + Promtail (or EFK), Grafana", covers: "Phases 2 and 5",
+    steps: [
+      "Install a log stack with Helm; note that the collector runs as a DaemonSet",
+      "Make your app write structured JSON logs to stdout",
+      "Query logs in Grafana by namespace, pod and label",
+      "Generate errors and find them across replicas with one query",
+      "Set a retention period and note what it costs in storage",
+      "Add a log-based alert for a spike in errors"
+    ],
+    deliver: "A saved query that finds the cause of an injected failure in under a minute." },
+  { id: "pr8", level: "Intermediate", time: "1–2 days", title: "Package your app as a Helm chart",
+    goal: "Turn raw manifests into a reusable chart with dev and prod values.",
+    stack: "Helm, OCI registry (GHCR, ACR or ECR)", covers: "Phase 8",
+    steps: [
+      "Scaffold with <code>helm create</code> and strip it down to what your app needs",
+      "Parameterize image tag, replicas, resources, ingress host and env vars in values.yaml",
+      "Add values-dev.yaml and values-prod.yaml with different replicas and limits",
+      "Validate with <code>helm lint</code>, <code>helm template</code> and <code>--dry-run --debug</code>",
+      "Install into dev and prod namespaces from the same chart",
+      "Upgrade, inspect <code>helm history</code>, then roll back",
+      "Push the chart to an OCI registry and install it from there"
+    ],
+    deliver: "A chart in your repo that installs with one command per environment." },
+  { id: "pr9", level: "Intermediate", time: "2 days", title: "CI/CD pipeline with GitHub Actions",
+    goal: "Every push builds, scans and deploys your app automatically.",
+    stack: "GitHub Actions, Docker, Trivy, Helm", covers: "Phase 9",
+    steps: [
+      "Write a Dockerfile with a small, non-root final image",
+      "Create a workflow that tests, builds and pushes an image tagged with the commit SHA",
+      "Add a Trivy scan step that fails on critical vulnerabilities",
+      "Deploy with <code>helm upgrade --install</code> using cluster credentials stored as secrets (or OIDC)",
+      "Add a manual approval gate before the prod environment",
+      "Add a status badge to the README and break the build once to see it fail"
+    ],
+    deliver: "A repo with a green pipeline and a README badge." },
+  { id: "pr10", level: "Advanced", time: "1–2 days", title: "GitOps with ArgoCD",
+    goal: "Make Git the only way changes reach the cluster.",
+    stack: "ArgoCD, Helm, Git", covers: "Phase 9",
+    steps: [
+      "Install ArgoCD and log in to the UI",
+      "Create a separate config repo that holds your chart and values",
+      "Create an Application pointing at it with auto-sync, self-heal and prune enabled",
+      "Change the image tag in Git and watch ArgoCD roll it out",
+      "Edit a resource by hand with <code>kubectl edit</code> and watch ArgoCD revert it",
+      "Try the app-of-apps pattern for dev and prod",
+      "Wire your CI pipeline so it updates the tag in the config repo instead of calling kubectl"
+    ],
+    deliver: "A diagram of the flow from commit to running pod, plus your Application manifests." },
+  { id: "pr11", level: "Advanced", time: "2 days", title: "Security hardening",
+    goal: "Lock down a cluster the way a security review would ask.",
+    stack: "RBAC, NetworkPolicy (Calico or Cilium), Trivy, kube-bench", covers: "Phase 7",
+    steps: [
+      "Create a namespace per team and a ServiceAccount with a read-only Role",
+      "Verify permissions with <code>kubectl auth can-i --as=system:serviceaccount:...</code>",
+      "Apply a default-deny NetworkPolicy and allow only the traffic your app needs",
+      "Label a namespace with the <code>restricted</code> Pod Security Standard and fix what breaks",
+      "Run containers as non-root with a read-only root filesystem and dropped capabilities",
+      "Scan images with Trivy and the cluster with <code>trivy k8s</code>",
+      "Run kube-bench and fix at least three findings",
+      "Keep secrets out of Git using Sealed Secrets or External Secrets"
+    ],
+    deliver: "A before-and-after checklist of what you hardened and how you tested it." },
+  { id: "pr12", level: "Intermediate", time: "Ongoing", title: "Troubleshooting drills",
+    goal: "Break things on purpose and learn to fix them fast. This is what interviews and the CKA reward.",
+    stack: "kubectl describe, logs, events, debug", covers: "All phases",
+    steps: [
+      "ImagePullBackOff: deploy a bad image tag and fix it",
+      "CrashLoopBackOff: use a wrong command and read <code>kubectl logs --previous</code>",
+      "Pending pod: request too many resources, then add a taint it can’t tolerate",
+      "Service with no endpoints: mismatch a label selector and find it with <code>kubectl get endpoints</code>",
+      "Ingress returning 404 or 502: break the backend port",
+      "PVC stuck in Pending: use a StorageClass that doesn’t exist",
+      "DNS failure: test with <code>nslookup</code> from a debug pod and inspect CoreDNS",
+      "Node NotReady: stop the kubelet on a kind node and recover it",
+      "Write a one-page runbook with the first three commands you run for each symptom"
+    ],
+    deliver: "A TROUBLESHOOTING.md in your repo. Repeat the drills on a timer until each takes under five minutes." },
+  { id: "pr13", level: "Advanced", time: "2–3 days", title: "Provision AKS with Terraform",
+    goal: "Create a real Azure cluster as code, deploy to it, and tear it all down cleanly.",
+    stack: "Terraform (azurerm) or az CLI, AKS, ACR", covers: "Phase 10", cost: true,
+    steps: [
+      "Create a resource group and a budget alert before anything else",
+      "Define AKS in Terraform with a system node pool and a user node pool, using Azure CNI Overlay",
+      "Create an ACR and attach it to the cluster, then push your image",
+      "Fetch credentials with <code>az aks get-credentials</code> and deploy your Helm chart",
+      "Use a PVC backed by Azure Disk for the database",
+      "Expose the app with AGIC or ingress-nginx on a public IP",
+      "Enable Container Insights and check logs and metrics in Azure Monitor",
+      "Stretch: use workload identity to read a secret from Key Vault",
+      "Tear down with <code>terraform destroy</code> and confirm the resource group is empty"
+    ],
+    deliver: "A Terraform folder plus a README with architecture, cost notes and teardown steps." },
+  { id: "pr14", level: "Advanced", time: "2–3 days", title: "Provision EKS with an ALB and IRSA",
+    goal: "Stand up an EKS cluster, give pods least-privilege AWS access, and expose them through an ALB.",
+    stack: "eksctl or Terraform, EKS, ECR, AWS Load Balancer Controller", covers: "Phase 11", cost: true,
+    steps: [
+      "Set an AWS budget alert first",
+      "Create the cluster with eksctl or the Terraform EKS module and a managed node group",
+      "Enable the OIDC provider and create an IAM role for a service account (IRSA)",
+      "Install the AWS Load Balancer Controller and expose your app through an ALB Ingress",
+      "Install the EBS CSI driver and back your database with a gp3 PVC",
+      "Push your image to ECR and deploy your Helm chart",
+      "Turn on CloudWatch Container Insights or deploy Prometheus",
+      "Tear down with <code>eksctl delete cluster</code> and check for leftover load balancers and volumes"
+    ],
+    deliver: "A repo with the cluster definition, IAM policy and a README with teardown verification." },
+  { id: "pr15", level: "Advanced", time: "1–2 days", title: "Backup and disaster recovery with Velero",
+    goal: "Delete a whole namespace and bring it back.",
+    stack: "Velero, MinIO or cloud object storage, etcd snapshots", covers: "Phase 12",
+    steps: [
+      "Install Velero with MinIO (local) or Azure Blob or S3 as the backup target",
+      "Back up your app namespace including volumes",
+      "Delete the namespace, then restore it and verify the data",
+      "Create a scheduled backup with a retention period",
+      "Take and verify an etcd snapshot on a kind or kubeadm cluster",
+      "Write a DR runbook with target recovery time and the exact steps"
+    ],
+    deliver: "A DR runbook and a recording or log of a successful restore." },
+  { id: "pr16", level: "Pro", time: "1–2 weeks", title: "Capstone: production-grade microservices store",
+    goal: "Bring everything together on AKS or EKS with one polished repo you can put on your resume.",
+    stack: "Online Boutique (microservices demo), Helm, ArgoCD, Prometheus, Loki, Velero", covers: "All phases", cost: true,
+    steps: [
+      "Fork the Online Boutique microservices demo and deploy it to your cloud cluster",
+      "Add ingress with TLS on a real domain",
+      "Add HPAs to the frontend and cart services and prove scaling with a k6 load test",
+      "Run Redis with persistence and a backup job",
+      "Install Prometheus and Grafana with dashboards and at least two alerts",
+      "Add centralized logging and a saved query for failed requests",
+      "Deploy through ArgoCD from a config repo, with CI building and scanning images",
+      "Apply default-deny NetworkPolicies, RBAC and the restricted Pod Security Standard",
+      "Schedule Velero backups and document a restore test",
+      "Draw an architecture diagram and write a README with cost notes and teardown",
+      "Record a five-minute demo and post it on LinkedIn or GitHub",
+      "Tear everything down and confirm nothing is still billing"
+    ],
+    deliver: "A public GitHub repo, a diagram, a demo video and a short blog post about what broke and how you fixed it." }
+];
+
+const PLAN = [
+  ["Weeks 1–2", "Phase 1: Foundations", "Project 1: 3-tier app on kind"],
+  ["Weeks 3–4", "Phase 2: Workloads and Scheduling", "Finish Project 1, then Project 2: zero-downtime releases"],
+  ["Week 5", "Phase 3: Networking and Services", "Project 3: Ingress with TLS"],
+  ["Week 6", "Phase 4: Storage", "Project 4: stateful database with backups"],
+  ["Week 7", "Phase 5: Observability and Health", "Projects 6 and 7: monitoring and logging"],
+  ["Week 8", "Phase 6: Scaling and Autoscaling", "Project 5: autoscaling under load"],
+  ["Week 9", "Phase 7: Security", "Project 11: security hardening"],
+  ["Week 10", "Phase 8: Helm and Package Management", "Project 8: Helm chart"],
+  ["Week 11", "Phase 9: CI/CD with Kubernetes", "Projects 9 and 10: pipeline and ArgoCD"],
+  ["Weeks 12–13", "Phase 10: AKS", "Project 13: AKS with Terraform"],
+  ["Week 14", "Phase 11: EKS", "Project 14: EKS with ALB and IRSA"],
+  ["Week 15", "Phase 12: Production Patterns", "Projects 12 and 15: troubleshooting drills and Velero DR"],
+  ["Week 16+", "CKA preparation", "Project 16: capstone, plus timed mock exams"]
+];
+
+const DAILY = [
+  "10 min: review yesterday’s notes and commands",
+  "30 min: watch or read one topic",
+  "45–60 min: hands-on lab or project steps (type the YAML yourself)",
+  "10 min: write down what broke and how you fixed it"
+];
+
+const CHEATS = [
+  ["Everyday kubectl", `kubectl get pods -A                   # all pods, all namespaces
+kubectl get pods -o wide              # include node and IP
+kubectl describe pod <name>           # events and details
+kubectl logs <pod> -f                 # stream logs
+kubectl logs <pod> --previous         # logs from the crashed container
+kubectl exec -it <pod> -- /bin/bash   # shell into a pod
+kubectl apply -f manifest.yaml
+kubectl delete -f manifest.yaml
+kubectl get all
+kubectl get events --sort-by='.lastTimestamp'
+kubectl top pods
+kubectl top nodes
+kubectl explain pod.spec.containers
+kubectl config set-context --current --namespace=dev`],
+  ["Create and generate YAML", `kubectl run nginx --image=nginx --dry-run=client -o yaml
+kubectl create deploy myapp --image=nginx --replicas=3
+kubectl expose deploy myapp --port=80 --type=NodePort
+kubectl create cm app-cm --from-literal=key=value
+kubectl create secret generic app-secret --from-literal=password=changeme
+kubectl autoscale deploy myapp --cpu-percent=50 --min=1 --max=5`],
+  ["Rollouts and scaling", `kubectl scale deploy myapp --replicas=5
+kubectl set image deploy/myapp nginx=nginx:1.27
+kubectl rollout status deploy myapp
+kubectl rollout history deploy myapp
+kubectl rollout undo deploy myapp`],
+  ["Scheduling and nodes", `kubectl taint node <node> gpu=true:NoSchedule
+kubectl taint node <node> gpu=true:NoSchedule-   # remove the taint
+kubectl label node <node> disktype=ssd
+kubectl cordon <node>
+kubectl drain <node> --ignore-daemonsets --delete-emptydir-data
+kubectl uncordon <node>`],
+  ["Debugging", `kubectl get endpoints <service>            # empty means selector mismatch
+kubectl run tmp --rm -it --image=busybox -- sh
+kubectl debug -it <pod> --image=busybox --target=<container>
+kubectl auth can-i create pods --as=<user>
+kubectl get pods --selector tier=frontend
+kubectl get pv,pvc
+kubectl port-forward svc/myapp 8080:80`],
+  ["Helm", `helm create my-chart
+helm install release-name ./my-chart
+helm install release-name ./my-chart --values values-dev.yaml
+helm upgrade release-name ./my-chart
+helm rollback release-name 1
+helm ls -A
+helm history release-name
+helm uninstall release-name
+helm repo add bitnami https://charts.bitnami.com/bitnami
+helm repo update
+helm search repo nginx
+helm template ./my-chart               # render locally
+helm lint ./my-chart                   # syntax check
+helm install release ./my-chart --debug --dry-run`]
+];
+
+const F = "`".repeat(3);
+const MANIFESTS = `# YAML starter kit
+
+Replace names, images and ports. Apply with ${"`"}kubectl apply -f file.yaml${"`"}.
+
+## Deployment with probes, resources and rolling update
+${F}yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: myapp
+  labels:
+    app: myapp
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: myapp
+  template:
+    metadata:
+      labels:
+        app: myapp
+    spec:
+      containers:
+      - name: myapp
+        image: nginx:1.27
+        ports:
+        - containerPort: 80
+        envFrom:
+        - configMapRef:
+            name: myapp-config
+        - secretRef:
+            name: myapp-secret
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 256Mi
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDelaySeconds: 15
+          periodSeconds: 20
+        securityContext:
+          allowPrivilegeEscalation: false
+${F}
+
+## Service (ClusterIP; change type to NodePort or LoadBalancer as needed)
+${F}yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: myapp
+spec:
+  type: ClusterIP
+  selector:
+    app: myapp
+  ports:
+  - port: 80
+    targetPort: 80
+${F}
+
+## ConfigMap and Secret
+${F}yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: myapp-config
+data:
+  APP_ENV: dev
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: myapp-secret
+type: Opaque
+stringData:
+  DB_PASSWORD: change-me
+${F}
+
+## Ingress
+${F}yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: myapp
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: myapp.local
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: myapp
+            port:
+              number: 80
+${F}
+
+## PersistentVolumeClaim
+${F}yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data-pvc
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+  # storageClassName: managed-csi   # AKS example; use gp3 on EKS
+${F}
+
+## HorizontalPodAutoscaler
+${F}yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: myapp
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: myapp
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 50
+${F}
+
+## CronJob
+${F}yaml
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: nightly-task
+spec:
+  schedule: "0 2 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+          - name: task
+            image: busybox
+            command: ["sh", "-c", "date; echo running backup"]
+${F}
+
+## Default-deny NetworkPolicy
+${F}yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+  - Egress
+${F}
+
+## PodDisruptionBudget
+${F}yaml
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: myapp
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: myapp
+${F}
+`;
+
+const QUOTES = [
+  "“The expert in anything was once a beginner.” Helen Hayes",
+  "Kubernetes isn’t complex, it’s layered. Learn one layer at a time.",
+  "Consistency beats intensity. Thirty minutes a day beats five hours on a Sunday.",
+  "Every kubectl command you type builds muscle memory for production.",
+  "“You don’t have to be great to start, but you have to start to be great.” Zig Ziglar",
+  "Break it in dev so it doesn’t break in prod. That’s the whole game.",
+  "Don’t memorize YAML. Understand why it’s shaped that way and it writes itself.",
+  "One pod at a time. One service at a time. One cluster at a time.",
+  "A project you can demo is worth ten tutorials you only watched.",
+  "Your future self will thank you for showing up today."
+];
+
+const LEVELS = [
+  [0, "Container Curious"], [10, "Pod Wrangler"], [30, "Cluster Operator"], [55, "Platform Engineer"], [80, "Kubernetes Pro"]
+];
+const TAGS = { "hands-on": "Hands-on", "theory": "Theory", "project": "Project" };
+
+/* ---------- STATE ---------- */
+const KEY = "k8s_tracker_v3";
+const blank = () => ({ completed: {}, projects: {}, links: {}, log: [] });
+function load() {
+  try {
+    const r = localStorage.getItem(KEY);
+    if (r) return Object.assign(blank(), JSON.parse(r));
+  } catch (e) {}
+  try {
+    const o = localStorage.getItem("k8s_tracker_v2");
+    if (o) { const s = JSON.parse(o); const n = blank(); n.completed = s.completed || {}; return n; }
+  } catch (e) {}
+  return blank();
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+let state = load();
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const dayKey = d => { const x = new Date(d); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
+const today = () => dayKey(new Date());
+const TOTAL_TOPICS = ROADMAP.reduce((a, p) => a + p.topics.length, 0);
+const TOTAL_STEPS = PROJECTS.reduce((a, p) => a + p.steps.length, 0);
+const topicsDone = () => ROADMAP.reduce((a, p) => a + p.topics.filter(t => state.completed[t.id]).length, 0);
+const stepsDone = () => PROJECTS.reduce((a, p) => a + p.steps.filter((_, i) => state.projects[p.id + "-" + i]).length, 0);
+
+function markActive() { if (!state.log.includes(today())) state.log.push(today()); }
+
+const openKeys = new Set();
+let firstRender = true;
+let projFilter = "All";
+
+/* ---------- RENDER ---------- */
+function renderStats() {
+  const td = topicsDone(), sd = stepsDone();
+  const pct = Math.round(((td + sd) / (TOTAL_TOPICS + TOTAL_STEPS)) * 100);
+  $("#stTopics").textContent = td + "/" + TOTAL_TOPICS;
+  $("#stSteps").textContent = sd + "/" + TOTAL_STEPS;
+  $("#stPct").textContent = pct + "%";
+  let lvl = LEVELS[0][1], next = null;
+  LEVELS.forEach((l, i) => { if (pct >= l[0]) { lvl = l[1]; next = LEVELS[i + 1] || null; } });
+  $("#stLevel").textContent = lvl + (next ? " · next at " + next[0] + "%" : "");
+}
+
+function streakInfo() {
+  const set = new Set(state.log);
+  const d = new Date();
+  const doneToday = set.has(dayKey(d));
+  if (!doneToday) d.setDate(d.getDate() - 1);
+  let n = 0;
+  while (set.has(dayKey(d))) { n++; d.setDate(d.getDate() - 1); }
+  return { n, doneToday, set };
+}
+
+function renderStreak() {
+  const { n, doneToday, set } = streakInfo();
+  const btn = $("#logBtn");
+  btn.disabled = doneToday;
+  btn.textContent = doneToday ? "Logged today ✓" : "Log today";
+  let icon = "🚀", title = "Start your streak", desc = "Log today’s study or tick off a step to begin.";
+  if (n >= 1 && n < 3) { icon = "🔥"; title = n + (n === 1 ? " day streak" : " day streak"); desc = doneToday ? "Nice start. Come back tomorrow." : "Study today to keep it alive."; }
+  else if (n >= 3 && n < 7) { icon = "🔥"; title = n + " day streak"; desc = "A habit is forming. Don’t break the chain."; }
+  else if (n >= 7 && n < 30) { icon = "⚡"; title = n + " day streak"; desc = "Seven days of consistency puts you ahead of most learners."; }
+  else if (n >= 30) { icon = "👑"; title = n + " day streak"; desc = "Rare consistency. The CKA is within reach."; }
+  $("#streakIcon").textContent = icon;
+  $("#streakTitle").textContent = title;
+  $("#streakDesc").textContent = desc;
+  let html = "";
+  for (let i = 27; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const k = dayKey(d);
+    html += '<i class="' + (set.has(k) ? "on" : "") + (i === 0 ? " today" : "") + '" title="' + k + '"></i>';
+  }
+  $("#strip").innerHTML = html;
+  const last28 = Array.from({ length: 28 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - i); return dayKey(d); }).filter(k => set.has(k)).length;
+  $("#stripNote").textContent = last28 + " of the last 28 days studied · " + state.log.length + " days total";
+}
+
+function nextItems() {
+  let topic = null;
+  for (const p of ROADMAP) { const t = p.topics.find(t => !state.completed[t.id]); if (t) { topic = { id: t.id, name: t.name, phase: p.phase }; break; } }
+  let step = null;
+  const started = PROJECTS.find(p => p.steps.some((_, i) => state.projects[p.id + "-" + i]) && p.steps.some((_, i) => !state.projects[p.id + "-" + i]));
+  const proj = started || PROJECTS.find(p => p.steps.some((_, i) => !state.projects[p.id + "-" + i]));
+  if (proj) { const i = proj.steps.findIndex((_, i) => !state.projects[proj.id + "-" + i]); step = { key: proj.id + "-" + i, text: proj.steps[i], title: proj.title }; }
+  return { topic, step };
+}
+
+function renderNext() {
+  const { topic, step } = nextItems();
+  let h = "<h3>Up next today</h3>";
+  if (!topic && !step) h += '<div class="next-row"><span class="nr-name">Everything is done. Go sit the CKA. 🎉</span></div>';
+  if (topic) h += '<div class="next-row"><span class="nr-kind">Learn</span><span class="nr-name">' + esc(topic.name) + ' <span style="color:var(--text-muted)">(' + esc(topic.phase) + ')</span></span><button class="mini-btn" data-next-topic="' + topic.id + '" type="button">Mark done</button></div>';
+  if (step) h += '<div class="next-row"><span class="nr-kind">Build</span><span class="nr-name">' + step.text.replace(/<code>/g, '<code>') + ' <span style="color:var(--text-muted)">(' + esc(step.title) + ')</span></span><button class="mini-btn" data-next-step="' + step.key + '" type="button">Mark done</button></div>';
+  $("#nextCard").innerHTML = h;
+}
+
+function topicHtml(t) {
+  const done = !!state.completed[t.id];
+  return '<label class="topic-item' + (done ? " completed" : "") + '"><input type="checkbox" data-topic="' + t.id + '"' + (done ? " checked" : "") + '><div><div class="topic-name">' + esc(t.name) + '</div><div class="topic-desc">' + esc(t.desc) + '</div><span class="tag tag-' + t.tag + '">' + TAGS[t.tag] + '</span></div></label>';
+}
+
+function renderRoadmap() {
+  if (firstRender) {
+    const idx = ROADMAP.findIndex(p => p.topics.some(t => !state.completed[t.id]));
+    openKeys.add("ph" + Math.max(idx, 0));
+  }
+  $("#tab-roadmap").innerHTML = ROADMAP.map((p, i) => {
+    const done = p.topics.filter(t => state.completed[t.id]).length, tot = p.topics.length;
+    const pct = Math.round(done / tot * 100);
+    return '<details class="phase" data-key="ph' + i + '"' + (openKeys.has("ph" + i) ? " open" : "") + '><summary><span class="phase-dot" style="background:' + p.color + '"></span><span class="phase-title">' + esc(p.phase) + '</span><span class="phase-progress">' + done + '/' + tot + '</span></summary><div class="phase-bar"><div class="phase-bar-fill" style="width:' + pct + '%;background:' + p.color + '"></div></div><div class="topic-list">' + p.topics.map(topicHtml).join("") + '</div></details>';
+  }).join("");
+}
+
+function renderFilters() {
+  const opts = ["All", "Beginner", "Intermediate", "Advanced", "Pro"];
+  $("#filters").innerHTML = opts.map(o => '<button class="chip" data-filter="' + o + '" aria-pressed="' + (projFilter === o) + '" type="button">' + o + '</button>').join("");
+}
+
+function renderProjects() {
+  renderFilters();
+  if (firstRender) {
+    const started = PROJECTS.find(p => p.steps.some((_, i) => !state.projects[p.id + "-" + i]));
+    if (started) openKeys.add("pj" + started.id);
+  }
+  $("#projList").innerHTML = PROJECTS.map((p, n) => {
+    if (projFilter !== "All" && p.level !== projFilter) return "";
+    const done = p.steps.filter((_, i) => state.projects[p.id + "-" + i]).length, tot = p.steps.length;
+    const pct = Math.round(done / tot * 100);
+    const steps = p.steps.map((s, i) => {
+      const k = p.id + "-" + i, d = !!state.projects[k];
+      return '<label class="step' + (d ? " completed" : "") + '"><input type="checkbox" data-step="' + k + '"' + (d ? " checked" : "") + '><span>' + s + '</span></label>';
+    }).join("");
+    return '<details class="proj" data-key="pj' + p.id + '"' + (openKeys.has("pj" + p.id) ? " open" : "") + '><summary><div class="proj-head"><div class="proj-meta"><span class="proj-num">Project ' + (n + 1) + '</span><span class="lvl lvl-' + p.level + '">' + p.level + '</span><span class="proj-sub">' + esc(p.time) + '</span></div><div class="proj-title">' + esc(p.title) + '</div></div><span class="phase-progress">' + done + '/' + tot + '</span></summary><div class="phase-bar"><div class="phase-bar-fill" style="width:' + pct + '%;background:var(--accent)"></div></div><div class="proj-body"><p class="proj-goal">' + esc(p.goal) + '</p><p class="kv"><b>Tools:</b> ' + esc(p.stack) + '</p><p class="kv"><b>Covers:</b> ' + esc(p.covers) + '</p>' + (p.cost ? '<div class="cost-note"><b>Cloud cost warning.</b> Set a budget alert before you start and run the teardown step the same day.</div>' : '') + '<div class="steps">' + steps + '</div><div class="deliver"><b>What to show:</b> ' + esc(p.deliver) + '</div><div class="link-row"><label for="lk-' + p.id + '">Your repo link</label><input id="lk-' + p.id + '" type="url" inputmode="url" placeholder="https://github.com/you/project" data-link="' + p.id + '" value="' + esc(state.links[p.id] || "") + '"></div></div></details>';
+  }).join("");
+}
+
+function renderCheats() {
+  $("#tab-commands").innerHTML = CHEATS.map(c => '<div class="resource-section"><div class="sub">' + esc(c[0]) + '</div><pre class="cheat"></pre></div>').join("");
+  document.querySelectorAll("#tab-commands pre").forEach((el, i) => { el.textContent = CHEATS[i][1]; });
+}
+
+function renderPlan() {
+  $("#planPreview").innerHTML = PLAN.map(r => '<div class="plan-row"><div class="pw">' + esc(r[0]) + '</div><div>' + esc(r[1]) + '</div><div class="pp">' + esc(r[2]) + '</div></div>').join("");
+}
+
+function renderAll() {
+  renderStats(); renderStreak(); renderNext(); renderRoadmap(); renderProjects();
+  firstRender = false;
+}
+
+/* ---------- ACTIONS ---------- */
+function toggleTopic(id, on) {
+  if (on) { state.completed[id] = today(); markActive(); } else delete state.completed[id];
+  save(); renderAll();
+}
+function toggleStep(key, on) {
+  if (on) { state.projects[key] = today(); markActive(); } else delete state.projects[key];
+  save(); renderAll();
+}
+
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.topic) toggleTopic(t.dataset.topic, t.checked);
+  else if (t.dataset.step) toggleStep(t.dataset.step, t.checked);
+  else if (t.dataset.link) { state.links[t.dataset.link] = t.value.trim(); save(); }
+});
+document.addEventListener("toggle", e => {
+  const el = e.target;
+  if (el.tagName === "DETAILS" && el.dataset.key) { el.open ? openKeys.add(el.dataset.key) : openKeys.delete(el.dataset.key); }
+}, true);
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.tab) {
+    document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", String(x === b)));
+    document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+    $("#tab-" + b.dataset.tab).classList.add("active");
+  } else if (b.dataset.filter) { projFilter = b.dataset.filter; renderProjects(); }
+  else if (b.dataset.nextTopic) toggleTopic(b.dataset.nextTopic, true);
+  else if (b.dataset.nextStep) toggleStep(b.dataset.nextStep, true);
+  else if (b.dataset.dl) runDownload(b.dataset.dl, b);
+});
+$("#logBtn").addEventListener("click", () => { markActive(); save(); renderStreak(); });
+$("#resetBtn").addEventListener("click", () => {
+  if (confirm("Reset all progress, links and your study log? This can’t be undone. Download a backup first if you want to keep it.")) {
+    state = blank(); save(); renderAll();
+  }
+});
+
+/* ---------- DOWNLOADS ---------- */
+function csvCell(v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }
+const stripTags = s => s.replace(/<[^>]+>/g, "");
+const dateOf = v => (typeof v === "string" ? v : "");
+
+function buildCsv() {
+  const rows = [["Type", "Group", "Item", "Detail", "Kind", "Status", "Date completed", "My notes"]];
+  ROADMAP.forEach(p => p.topics.forEach(t => rows.push(["Topic", p.phase, t.name, t.desc, TAGS[t.tag], state.completed[t.id] ? "Done" : "To do", dateOf(state.completed[t.id]), ""])));
+  PROJECTS.forEach((p, n) => p.steps.forEach((s, i) => { const v = state.projects[p.id + "-" + i]; rows.push(["Project step", "Project " + (n + 1) + ": " + p.title, stripTags(s), "", p.level, v ? "Done" : "To do", dateOf(v), ""]); }));
+  return "\uFEFF" + rows.map(r => r.map(csvCell).join(",")).join("\r\n");
+}
+function buildRoadmapMd() {
+  let s = "# Kubernetes Mastery Roadmap\n\nExported " + today() + ". " + topicsDone() + " of " + TOTAL_TOPICS + " topics done.\n\n";
+  ROADMAP.forEach(p => {
+    s += "## " + p.phase + "\n\n";
+    p.topics.forEach(t => { s += "- [" + (state.completed[t.id] ? "x" : " ") + "] **" + t.name + "**: " + t.desc + " (" + TAGS[t.tag] + ")\n"; });
+    s += "\n";
+  });
+  return s;
+}
+function buildProjectsMd() {
+  let s = "# Kubernetes Projects\n\nExported " + today() + ". " + stepsDone() + " of " + TOTAL_STEPS + " steps done.\n\n";
+  PROJECTS.forEach((p, n) => {
+    s += "## Project " + (n + 1) + ": " + p.title + "\n\n";
+    s += "- Level: " + p.level + " · Time: " + p.time + "\n- Goal: " + p.goal + "\n- Tools: " + p.stack + "\n- Covers: " + p.covers + "\n";
+    if (state.links[p.id]) s += "- Repo: " + state.links[p.id] + "\n";
+    if (p.cost) s += "- Cloud cost warning: set a budget alert first and tear down the same day.\n";
+    s += "\n";
+    p.steps.forEach((st, i) => { s += "- [" + (state.projects[p.id + "-" + i] ? "x" : " ") + "] " + stripTags(st).replace(/\s+/g, " ") + "\n"; });
+    s += "\nWhat to show: " + p.deliver + "\n\n";
+  });
+  return s;
+}
+function buildPlanMd() {
+  let s = "# 16-week Kubernetes study plan\n\nAssumes about 1–2 hours a day. If a week runs long, stretch it. Finishing the projects matters more than finishing on time.\n\n## Daily routine\n\n";
+  DAILY.forEach(d => { s += "- " + d + "\n"; });
+  s += "\n## Weekly schedule\n\n| Weeks | Roadmap phase | Project |\n|---|---|---|\n";
+  PLAN.forEach(r => { s += "| " + r[0] + " | " + r[1] + " | " + r[2] + " |\n"; });
+  s += "\n## Rules that keep you going\n\n- Type every YAML file yourself; don’t paste.\n- Break something on purpose each week and fix it.\n- Commit every project to GitHub the day you finish it.\n- Never leave a cloud cluster running overnight.\n";
+  return s;
+}
+function buildCheatsMd() {
+  let s = "# Kubernetes and Helm cheat sheet\n\n";
+  CHEATS.forEach(c => { s += "## " + c[0] + "\n\n" + F + "bash\n" + c[1] + "\n" + F + "\n\n"; });
+  return s;
+}
+function buildBackup() {
+  return JSON.stringify({ app: "k8s-mastery-tracker", version: 3, exported: new Date().toISOString(), completed: state.completed, projects: state.projects, links: state.links, log: state.log }, null, 2);
+}
+const BUILDERS = {
+  csv: ["k8s-master-tracker.csv", buildCsv],
+  roadmap: ["k8s-roadmap-checklist.md", buildRoadmapMd],
+  projects: ["k8s-projects-checklist.md", buildProjectsMd],
+  plan: ["k8s-16-week-plan.md", buildPlanMd],
+  manifests: ["k8s-yaml-starter-kit.md", () => MANIFESTS],
+  cheats: ["k8s-cheat-sheet.md", buildCheatsMd],
+  backup: ["k8s-progress-backup.json", buildBackup]
+};
+
+let toastTimer;
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+}
+function setDownloadsAvailable(ok) {
+  $("#dlWarn").style.display = ok ? "none" : "block";
+  document.querySelectorAll("[data-dl]").forEach(b => { b.disabled = !ok; });
+}
+async function runDownload(kind, btn) {
+  const spec = BUILDERS[kind];
+  if (!spec) return;
+  try {
+    if (typeof claude === "undefined" || !claude.use) { setDownloadsAvailable(false); return; }
+    const dl = await claude.use("downloads");
+    if (!dl) { setDownloadsAvailable(false); return; }
+    await dl.save({ filename: spec[0], data: spec[1]() });
+    toast("Saved " + spec[0]);
+  } catch (err) {
+    const c = err && err.code;
+    if (c === "declined") return;
+    if (c === "rate_limited") toast("A save prompt is already open. Finish it, then try again.");
+    else if (c === "unavailable" || c === "not_granted" || c === "capability_disabled" || c === "capability_removed") setDownloadsAvailable(false);
+    else toast("Couldn’t save that file. Please try again.");
+  }
+}
+
+/* Restore a backup */
+$("#importBtn").addEventListener("click", () => $("#importFile").click());
+$("#importFile").addEventListener("change", e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (!d || typeof d.completed !== "object" || d.completed === null) throw new Error("bad");
+      const n = blank();
+      n.completed = d.completed;
+      n.projects = (d.projects && typeof d.projects === "object") ? d.projects : {};
+      n.links = (d.links && typeof d.links === "object") ? d.links : {};
+      n.log = Array.isArray(d.log) ? d.log.filter(x => typeof x === "string") : [];
+      state = n; save(); renderAll();
+      toast("Backup restored.");
+    } catch (err) { toast("That file isn’t a valid progress backup."); }
+    e.target.value = "";
+  };
+  r.onerror = () => toast("Couldn’t read that file.");
+  r.readAsText(file);
+});
+
+/* ---------- INIT ---------- */
+$("#quoteBox").textContent = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+renderCheats();
+renderPlan();
+renderAll();
+(async () => {
+  try {
+    if (typeof claude !== "undefined" && claude.use) {
+      const dl = await claude.use("downloads");
+      if (!dl) setDownloadsAvailable(false);
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
